@@ -1,4 +1,4 @@
-﻿using Norbit.Study.Kgu.PracticeApp.Lessons;
+using Norbit.Study.Kgu.PracticeApp.Lessons;
 
 namespace Norbit.Study.Kgu.PracticeApp;
 
@@ -28,29 +28,81 @@ internal static class Program
 		new MenuEntry("Коллекции: динамический массив", CollectionsLesson.ShowDynamicArray),
 		new MenuEntry("Коллекции: список, словарь, очередь, стек", CollectionsLesson.ShowStandardCollections),
 		new MenuEntry("Коллекции: сравнение объектов", CollectionsLesson.ShowComparison),
-		new MenuEntry("Коллекции: yield", CollectionsLesson.ShowYield)
+		new MenuEntry("Коллекции: yield", CollectionsLesson.ShowYield),
+		new MenuEntry("Делегаты: сортировка с делегатом сравнения", DelegatesLesson.ShowDelegateSort),
+		new MenuEntry("Делегаты: события сортировщика", DelegatesLesson.ShowSortEvents),
+		new MenuEntry("Делегаты: свой делегат, multicast, Func, Action, лямбды", DelegatesLesson.ShowDelegateTypes),
+		new MenuEntry("Сериализация: сохранить посылки в JSON", SerializationLesson.ShowSave),
+		new MenuEntry("Сериализация: загрузить посылки из JSON", SerializationLesson.ShowLoad),
+		new MenuEntry("Сериализация: чтение и запись App.config", SerializationLesson.ShowConfig),
+		new MenuEntry("LINQ: синтаксис запросов", LinqLesson.ShowQuerySyntax),
+		new MenuEntry("LINQ: синтаксис методов", LinqLesson.ShowMethodSyntax),
+		new MenuEntry("ООП: круг", OopLesson.ShowRound),
+		new MenuEntry("ООП: пользователь", OopLesson.ShowUser),
+		new MenuEntry("ООП: сотрудник", OopLesson.ShowEmployee),
+		new MenuEntry("ООП: иерархия транспорта, интерфейс, события", OopLesson.ShowDeliveryHierarchy),
 	};
 
 	/// <summary>
-	/// Крутит меню, пока не выбран выход.
+	/// Крутит меню, пока не выбран выход. Все ошибки заданий ловятся здесь, в одном месте:
+	/// печатается вся цепочка InnerException, и меню продолжает работу.
 	/// </summary>
 	private static void Main()
 	{
-		while (true)
+		var isRunning = true;
+
+		while (isRunning)
 		{
-			ShowMenu();
-			var choice = UserInput.AskInteger("Ваш выбор: ", ExitChoice, Entries.Length);
-
-			if (choice == ExitChoice)
+			try
 			{
-				break;
+				isRunning = RunMenuStep();
 			}
+			catch (Exception exception)
+			{
+				PrintError(exception);
+				isRunning = exception is not EndOfStreamException;
+			}
+		}
+	}
 
-			var entry = Entries[choice - 1];
+	/// <summary>
+	/// Показывает меню и выполняет выбранное задание.
+	/// </summary>
+	/// <returns>False, если выбран выход.</returns>
+	private static bool RunMenuStep()
+	{
+		ShowMenu();
+		var choice = UserInput.AskInteger("Ваш выбор: ", ExitChoice, Entries.Length);
 
-			Console.WriteLine();
-			Console.WriteLine($"=== {entry.Title} ===");
-			entry.Run();
+		if (choice == ExitChoice)
+		{
+			return false;
+		}
+
+		var entry = Entries[choice - 1];
+
+		Console.WriteLine();
+		Console.WriteLine($"=== {entry.Title} ===");
+		entry.Run();
+
+		return true;
+	}
+
+	/// <summary>
+	/// Печатает исключение и все вложенные в него InnerException.
+	/// </summary>
+	/// <param name="exception">Пойманное исключение.</param>
+	private static void PrintError(Exception exception)
+	{
+		Console.WriteLine();
+		Console.WriteLine("!!! Ошибка:");
+
+		var level = 0;
+
+		for (var current = exception; current is not null; current = current.InnerException)
+		{
+			Console.WriteLine($"{new string(' ', level * 2)}{(level == 0 ? string.Empty : "└ причина: ")}{current.GetType().Name}: {current.Message}");
+			level++;
 		}
 	}
 

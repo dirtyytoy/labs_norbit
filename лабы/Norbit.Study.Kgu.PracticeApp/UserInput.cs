@@ -75,4 +75,25 @@ internal static class UserInput
 			Console.WriteLine("Нужно положительное число.");
 		}
 	}
+
+	/// <summary>
+	/// Спрашивает дату или дату со временем в заданном формате.
+	/// </summary>
+	/// <param name="question">Текст вопроса.</param>
+	/// <param name="format">Формат, например "dd.MM.yyyy".</param>
+	/// <returns>Введённая дата.</returns>
+	public static DateTime AskDate(string question, string format)
+	{
+		while (true)
+		{
+			var answer = AskLine(question);
+
+			if (DateTime.TryParseExact(answer.Trim(), format, CultureInfo.InvariantCulture, DateTimeStyles.None, out var value))
+			{
+				return value;
+			}
+
+			Console.WriteLine($"Нужна дата в формате {format}.");
+		}
+	}
 }
